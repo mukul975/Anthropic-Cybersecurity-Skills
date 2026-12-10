@@ -183,26 +183,52 @@ tshark -r /cases/case-2024-001/network/capture.pcap \
    -e tls.handshake.extensions_server_name \
    > /cases/case-2024-001/analysis/tls_sni.txt
 
-# Extract credentials from unencrypted protocols
+# Inventory which accounts were used, without capturing any secret.
+# Only USER commands are selected, so no password value reaches the terminal.
 tshark -r /cases/case-2024-001/network/capture.pcap \
-   -Y "ftp.request.command == \"USER\" || ftp.request.command == \"PASS\"" \
-   -T fields -e frame.time -e ip.src -e ftp.request.command -e ftp.request.arg
+   -Y "ftp.request.command == \"USER\"" \
+   -T fields -e frame.time -e ip.src -e ip.dst -e ftp.request.arg \
+   > /cases/case-2024-001/analysis/ftp_users.txt
 
-tshark -r /cases/case-2024-001/network/capture.pcap \
-   -Y "http.authorization" \
-   -T fields -e frame.time -e ip.src -e http.host -e http.authorization
+# Extract credential material to a restricted evidence file instead of the terminal.
+# umask 077 makes the new files readable by the analyst account only (mode 0600).
+(
+  umask 077
+  tshark -r /cases/case-2024-001/network/capture.pcap \
+     -Y "ftp.request.command == \"PASS\"" \
+     -T fields -e frame.time -e ip.src -e ftp.request.arg \
+     > /cases/case-2024-001/analysis/ftp_secrets.txt
+
+  tshark -r /cases/case-2024-001/network/capture.pcap \
+     -Y "http.authorization" \
+     -T fields -e frame.time -e ip.src -e http.host -e http.authorization \
+     > /cases/case-2024-001/analysis/http_authorization_secrets.txt
+)
 ```
+
+Treat `ftp_secrets.txt` and `http_authorization_secrets.txt` as sensitive evidence: keep them under the case's access-controlled directory, do not paste their contents into tickets or chat, and in the report refer to them by file name and SHA-256 and mask any value you must quote (for example `Basic dXNl...[masked]`).
 
 ### Step 5: Use NetworkMiner for Automated Analysis
 
 ```bash
 # Install NetworkMiner (Mono required on Linux)
 sudo apt-get install mono-complete
-wget https://www.netresec.com/?download=NetworkMiner -O NetworkMiner.zip
-unzip NetworkMiner.zip -d /opt/NetworkMiner/
 
-# Run NetworkMiner
-mono /opt/NetworkMiner/NetworkMiner.exe /cases/case-2024-001/network/capture.pcap
+# Pin an exact release and verify it before running it on a host that holds case data.
+# The download URL below always serves the current release, so the checksum comparison
+# fails if a different build is served. Use the release you have reviewed and record its
+# version and SHA-256 (from the vendor or from your own earlier review) in the case notes.
+NM_VERSION="<release version you have reviewed>"
+NM_SHA256="<SHA-256 of that release archive>"
+
+wget "https://www.netresec.com/?download=NetworkMiner" -O "NetworkMiner-${NM_VERSION}.zip"
+echo "${NM_SHA256}  NetworkMiner-${NM_VERSION}.zip" | sha256sum -c -   # stop here if this fails
+
+# Extract into a versioned directory so the exact build used is evident
+sudo unzip "NetworkMiner-${NM_VERSION}.zip" -d "/opt/NetworkMiner-${NM_VERSION}/"
+
+# Run NetworkMiner (use the extracted directory name, which can differ by release)
+mono "/opt/NetworkMiner-${NM_VERSION}/"*/NetworkMiner.exe /cases/case-2024-001/network/capture.pcap
 
 # NetworkMiner automatically extracts:
 # - Host inventory (OS fingerprinting, open ports)
