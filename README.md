@@ -44,7 +44,7 @@ This repo contains **818 structured cybersecurity skills** spanning **34 securit
 
 ## Six frameworks, one skill library
 
-Each skill maps to the frameworks that fit its subject — ATT&CK and NIST CSF are near-universal, while ATLAS, AI RMF, D3FEND, and F3 apply where they're relevant. **Framework coverage across the 817 skills:** MITRE ATT&CK **805** · NIST CSF 2.0 **804** · MITRE D3FEND **139** · NIST AI RMF **97** · MITRE F3 **94** · MITRE ATLAS **93**.
+Each skill maps to the frameworks that fit its subject — ATT&CK and NIST CSF are near-universal, while ATLAS, AI RMF, D3FEND, and F3 apply where they're relevant. **Framework coverage across the 818 skills:** MITRE ATT&CK **806** · NIST CSF 2.0 **805** · MITRE D3FEND **139** · NIST AI RMF **97** · MITRE F3 **94** · MITRE ATLAS **93**.
 
 | Framework | Version | Framework scope | What it maps |
 |---|---|---|---|
@@ -74,7 +74,7 @@ F3 v1.1 adds **two fraud-specific tactics** that ATT&CK does not enumerate:
 
 Fraud-specific techniques use `F1XXX` IDs (e.g. `F1005.003` Add Beneficiary, `F1025.003` Wire Transfer, `F1007` Adversary-in-the-Browser); reused ATT&CK techniques keep their `T1XXX` IDs. Mappings live in each skill's `mitre_f3:` frontmatter block — all 123 F3 v1.1 technique IDs were verified against the upstream STIX bundle. See [`docs/mitre-f3-mapping.md`](docs/mitre-f3-mapping.md) for the schema.
 
-### MITRE ATT&CK v19.1 — 805/817 skills mapped
+### MITRE ATT&CK v19.1 — 806/818 skills mapped
 
 Every skill carries a `mitre_attack` frontmatter list validated against **MITRE ATT&CK v19.1** (the latest release) using the official `mitreattack-python` library — 290 distinct techniques and sub-techniques (146 base + 144 sub) across Enterprise, ICS, and Mobile. Zero revoked or deprecated IDs. v19.1's restructured Defense Evasion (now split into **Stealth** and **Defense Impairment**) is reflected below.
 
@@ -172,7 +172,7 @@ Existing security tool repos give you wordlists, payloads, or exploit code. None
 | Data Protection | 1 | Data loss prevention with Microsoft Purview |
 | Purple Team | 1 | Atomic Red Team purple-team testing |
 
-*817 skills across 34 domains. Counts come from the `subdomain` field in each skill's frontmatter.*
+*818 skills across 34 domains. Counts come from the `subdomain` field in each skill's frontmatter.*
 
 ## How AI agents use these skills
 
@@ -394,9 +394,10 @@ This library is built by the community. Thank you to everyone who has contribute
 
 <!-- contributors:start -->
 <p align="center">
-<a href="https://github.com/mukul975" title="mukul975 — maintainer"><img src="https://github.com/mukul975.png?size=100" width="72" height="72" alt="@mukul975"></a>
+<a href="https://github.com/mukul975" title="mukul975 — 192 contributions"><img src="https://github.com/mukul975.png?size=100" width="72" height="72" alt="@mukul975"></a>
 <a href="https://github.com/valorisa" title="valorisa — 18 contributions"><img src="https://github.com/valorisa.png?size=100" width="72" height="72" alt="@valorisa"></a>
 <a href="https://github.com/juliosuas" title="juliosuas — 13 contributions"><img src="https://github.com/juliosuas.png?size=100" width="72" height="72" alt="@juliosuas"></a>
+<a href="https://github.com/Ronin-Tool" title="Ronin-Tool — maintainer"><img src="https://github.com/Ronin-Tool.png?size=100" width="72" height="72" alt="@Ronin-Tool"></a>
 <a href="https://github.com/Daytona39264" title="Daytona39264 — 3 contributions"><img src="https://github.com/Daytona39264.png?size=100" width="72" height="72" alt="@Daytona39264"></a>
 <a href="https://github.com/kevglynn" title="kevglynn — 2 contributions"><img src="https://github.com/kevglynn.png?size=100" width="72" height="72" alt="@kevglynn"></a>
 <a href="https://github.com/andrewibrah" title="andrewibrah — 2 contributions"><img src="https://github.com/andrewibrah.png?size=100" width="72" height="72" alt="@andrewibrah"></a>
@@ -410,7 +411,7 @@ This library is built by the community. Thank you to everyone who has contribute
 <a href="https://github.com/nyxst4ck" title="nyxst4ck — 1 contribution"><img src="https://github.com/nyxst4ck.png?size=100" width="72" height="72" alt="@nyxst4ck"></a>
 </p>
 
-<p align="center"><sub>14 contributors, ordered by contribution count · see the full <a href="https://github.com/mukul975/Anthropic-Cybersecurity-Skills/graphs/contributors">contributor graph</a></sub></p>
+<p align="center"><sub>15 contributors, ordered by contribution count · see the full <a href="https://github.com/Ronin-Tool/Anthropic-Cybersecurity-Skills/graphs/contributors">contributor graph</a></sub></p>
 <!-- contributors:end -->
 
 ## Community
