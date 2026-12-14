@@ -189,7 +189,8 @@ bulk_extractor -o /cases/case-2024-001/analysis/bulk_extract/ \
 MFTECmd.exe -f "C:\cases\ntfs\UsnJrnl_J" --csv "C:\cases\analysis\" --csvf usn_journal.csv
 
 # Python USN Journal parsing
-pip install pyusn
+# The parser below uses only Python's standard library.
+# Do not install the unrelated PyPI name pyusn.
 
 python3 << 'PYEOF'
 import struct
