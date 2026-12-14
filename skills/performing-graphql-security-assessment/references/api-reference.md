@@ -31,7 +31,8 @@
 ## graphql-cop CLI
 
 ```bash
-pip install graphql-cop
+# Do not install the unrelated PyPI name graphql-cop.
+# See https://github.com/dolevf/graphql-cop for the reviewed source and requirements.
 graphql-cop -t https://target.example.com/graphql
 ```
 
