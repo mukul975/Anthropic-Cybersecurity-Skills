@@ -209,7 +209,9 @@ PoshC2:
 ```bash
 # Extract Cobalt Strike beacon configuration from PCAP or sample
 python3 << 'PYEOF'
-# Using CobaltStrikeParser (pip install cobalt-strike-parser)
+# CobaltStrikeParser upstream: https://github.com/Sentinel-One/CobaltStrikeParser
+# Do not install the unrelated PyPI name cobalt-strike-parser.
+# The example below is unverified against upstream; do not run it until reviewed.
 from cobalt_strike_parser import BeaconConfig
 
 try:
