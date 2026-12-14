@@ -74,7 +74,8 @@ requests==2.31.0 \
 
 ```bash
 # Install
-pip install pypi-scan
+# Do not install the unrelated PyPI name pypi-scan.
+# Upstream project: https://github.com/IQTLabs/pypi-scan; review its README.
 
 # Scan for typosquatting of a package
 pypi-scan --package requests
