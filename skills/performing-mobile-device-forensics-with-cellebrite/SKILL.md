@@ -64,9 +64,11 @@ mitre_attack:
 # Cellebrite UFED can bypass certain lock types depending on device model
 
 # Install open-source tools as alternatives
-# ALEAPP: obtain a reviewed release from https://github.com/abrignoni/ALEAPP/releases
-# Verify its published checksum; do not install the unrelated PyPI name aleapp.
-pip install ileapp    # iOS Logs Events And Properties Parser
+# ALEAPP / ileapp: obtain reviewed releases from
+#   https://github.com/abrignoni/ALEAPP/releases
+#   https://github.com/abrignoni/ileapp/releases
+# Verify the published checksum for each. Neither is distributed on PyPI —
+# do not install either name with pip.
 sudo apt-get install libimobiledevice-utils  # iOS acquisition on Linux
 ```
 

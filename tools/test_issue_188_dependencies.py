@@ -12,11 +12,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = (
     "aleapp", "cobalt-strike-parser", "frida-ios-dump", "graphql-cop",
-    "kubiscan", "nosqli", "nosqlmap", "pypi-scan", "pyusn",
-    "sstimap", "xlmdeobfuscator", "zsteg",
+    "ileapp", "jwt_tool", "kubiscan", "nosqli", "nosqlmap", "pypi-scan",
+    "pyusn", "sstimap", "xlmdeobfuscator", "zsteg",
 )
+# Matches every installer verb used in the collection, not just `pip install`,
+# so `python -m pip`, `pipx` and `uv pip` cannot slip past the gate. Options
+# between `install` and the package (e.g. --upgrade) are skipped.
 PATTERN = re.compile(
-    r"\bpip(?:3)?\s+install\s+[\"']?("
+    r"(?:\bpip3?|pipx|uv\s+pip|python3?\s+-m\s+pip)\s+install\s+"
+    r"(?:-{1,2}[A-Za-z][\w-]*\s+)*[\"']?("
     + "|".join(map(re.escape, NAMES))
     + r")(?![\w.-])", re.IGNORECASE
 )

@@ -41,7 +41,7 @@ mitre_attack:
 ## Prerequisites
 
 - **Authorization**: Written penetration testing agreement for the target
-- **jwt_tool**: JWT attack toolkit (`pip install jwt_tool` or `git clone https://github.com/ticarpi/jwt_tool.git`)
+- **jwt_tool**: JWT attack toolkit (install from source: `git clone https://github.com/ticarpi/jwt_tool.git`; there is no PyPI package)
 - **Burp Suite Professional**: With JSON Web Token extension from BApp Store
 - **Python PyJWT**: For scripting custom JWT attacks (`pip install pyjwt`)
 - **Hashcat**: For brute-forcing HMAC secrets (`apt install hashcat`)
