@@ -55,8 +55,9 @@ mitre_attack:
 ```bash
 # Install steganography detection tools
 sudo apt-get install steghide stegsnow
-pip install zsteg
 pip install stegoveritas
+# zsteg is a Ruby gem; do not install the unrelated PyPI name.
+# Review the upstream installation guidance: https://github.com/zed-0xff/zsteg#installation
 gem install zsteg  # Ruby-based tool for PNG/BMP
 
 # Examine file metadata for anomalies
