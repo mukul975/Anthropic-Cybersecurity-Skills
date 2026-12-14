@@ -70,7 +70,7 @@ mitre_f3:
 
 - kubectl configured with cluster-admin or equivalent read permissions to the target cluster
 - rbac-tool installed (`kubectl krew install rbac-tool` or binary from GitHub)
-- KubiScan installed (`pip install kubiscan`)
+- KubiScan from its [official repository](https://github.com/cyberark/KubiScan); do not install the unrelated PyPI name `kubiscan`.
 - Kubeaudit installed (`brew install kubeaudit` or from GitHub releases)
 - Access to the cluster's audit logs for correlating RBAC findings with actual API access
 
