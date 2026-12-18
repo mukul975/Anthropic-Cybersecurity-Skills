@@ -136,6 +136,11 @@ def generate_monitoring_report(
     domain: str, breaches: list, pastes: list, creds: dict, leak_results: dict
 ) -> str:
     """Generate dark web monitoring report."""
+    # check_breach_exposure() returns [{"error": ...}] when the API key is
+    # missing or HIBP returns non-200; keep that sentinel out of the breach
+    # count and surface it instead of crashing on the missing fields.
+    breach_records = [b for b in breaches if "error" not in b]
+    breach_errors = [b["error"] for b in breaches if "error" in b]
     lines = [
         "DARK WEB MONITORING REPORT",
         "=" * 50,
@@ -143,10 +148,15 @@ def generate_monitoring_report(
         f"Report Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
         "BREACH EXPOSURE:",
-        f"  Known Breaches Involving Domain: {len(breaches)}",
+        f"  Known Breaches Involving Domain: {len(breach_records)}",
     ]
-    for b in breaches[:5]:
-        lines.append(f"  - {b['name']} ({b['breach_date']}) - {b['pwn_count']:,} accounts")
+    for err in breach_errors:
+        lines.append(f"  - [error] {err}")
+    for b in breach_records[:5]:
+        lines.append(
+            f"  - {b.get('name') or 'Unknown'} ({b.get('breach_date') or '?'})"
+            f" - {b.get('pwn_count') or 0:,} accounts"
+        )
 
     lines.extend([
         "",
