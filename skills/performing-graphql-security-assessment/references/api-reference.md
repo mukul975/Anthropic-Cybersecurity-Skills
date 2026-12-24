@@ -31,8 +31,9 @@
 ## graphql-cop CLI
 
 ```bash
-pip install graphql-cop
-graphql-cop -t https://target.example.com/graphql
+# graphql-cop is not on PyPI (do not install `graphql-cop` via pip); run from its repository:
+git clone https://github.com/dolevf/graphql-cop.git && cd graphql-cop && pip install -r requirements.txt
+python3 graphql-cop.py -t https://target.example.com/graphql
 ```
 
 ## clairvoyance (Schema Enumeration)
