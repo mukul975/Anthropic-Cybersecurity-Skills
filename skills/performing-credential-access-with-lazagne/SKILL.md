@@ -132,11 +132,10 @@ LaZagne is an open-source post-exploitation tool designed to retrieve credential
    # Extract all credentials
    lazagne.exe all
 
-   # Export results to JSON
-   lazagne.exe all -oJ
-
-   # Export results to specific file
-   lazagne.exe all -oJ -output C:\Temp\creds
+   # Export results to a restricted operator-only directory (never commit or attach raw JSON to tickets)
+   New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\evidence" | Out-Null
+   icacls "$env:USERPROFILE\evidence" /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F" | Out-Null
+   lazagne.exe all -oJ -output "$env:USERPROFILE\evidence\creds"
    ```
 2. Run specific modules for targeted extraction:
    ```powershell
@@ -187,10 +186,15 @@ LaZagne is an open-source post-exploitation tool designed to retrieve credential
    import json
    with open("creds.json") as f:
        results = json.load(f)
+   # Print masked inventory only (never print recovered passwords to stdout or paste into tickets)
+   def mask_val(v: str) -> str:
+       return f"{v[:2]}*** (len={len(v)})" if len(v) > 2 else "***"
+
    for module in results:
        for entry in module.get("results", []):
+           login = str(entry.get("Login", "N/A"))
            print(f"Source: {entry.get('Category')}")
-           print(f"  User: {entry.get('Login', 'N/A')}")
+           print(f"  User: {mask_val(login) if login != 'N/A' else 'N/A'}")
            print(f"  URL/Host: {entry.get('URL', entry.get('Host', 'N/A'))}")
    ```
 2. Prioritize credentials by value:
