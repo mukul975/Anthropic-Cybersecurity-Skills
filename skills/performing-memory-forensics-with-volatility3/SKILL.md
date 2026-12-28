@@ -41,7 +41,7 @@ mitre_attack:
 
 ## Prerequisites
 - Python 3.7+ installed
-- Volatility 3 framework installed (`pip install volatility3`)
+- Volatility 3 framework installed at a pinned release (`pip install "volatility3==2.28.2"`, or the release you have reviewed)
 - Memory dump in raw, ELF, or crash dump format
 - Appropriate symbol tables (ISF files) for the target OS version
 - Sufficient disk space for analysis output (2-3x memory dump size)
@@ -52,13 +52,17 @@ mitre_attack:
 ### Step 1: Acquire Memory Dump and Install Volatility 3
 
 ```bash
-# Install Volatility 3
-pip install volatility3
+# Install Volatility 3, pinned to a reviewed release so results are reproducible
+# (2.28.2 shown; check https://pypi.org/project/volatility3/ for the release you have reviewed)
+pip install "volatility3==2.28.2"
 
-# Or install from source for latest features
-git clone https://github.com/volatilityfoundation/volatility3.git
+# Or install a tagged release from source rather than the moving main branch
+git clone --branch v2.28.2 --depth 1 https://github.com/volatilityfoundation/volatility3.git
 cd volatility3
 pip install -e .
+
+# Record the exact version in the case notes (vol has no --version flag)
+pip show volatility3 | grep -i '^Version' | tee -a /cases/case-2024-001/analysis/tool_versions.txt
 
 # Download Windows symbol tables (ISF packs)
 # Place in volatility3/symbols/ directory
@@ -167,18 +171,28 @@ vol -f /cases/case-2024-001/memory/memory.raw windows.svcscan | tee /cases/case-
 ### Step 5: Extract Credentials and Sensitive Data
 
 ```bash
+# Credential material is sensitive evidence. Write it to a restricted directory
+# (umask 077 gives mode 0600 files and 0700 directories) instead of the terminal.
+umask 077
+mkdir -p /cases/case-2024-001/analysis/secrets
+
 # Dump cached credentials (hashdump)
-vol -f /cases/case-2024-001/memory/memory.raw windows.hashdump | tee /cases/case-2024-001/analysis/hashes.txt
+vol -f /cases/case-2024-001/memory/memory.raw windows.hashdump > /cases/case-2024-001/analysis/secrets/hashes.txt
 
 # Extract LSA secrets
-vol -f /cases/case-2024-001/memory/memory.raw windows.lsadump
+vol -f /cases/case-2024-001/memory/memory.raw windows.lsadump > /cases/case-2024-001/analysis/secrets/lsadump.txt
 
 # Dump cached domain credentials
-vol -f /cases/case-2024-001/memory/memory.raw windows.cachedump
+vol -f /cases/case-2024-001/memory/memory.raw windows.cachedump > /cases/case-2024-001/analysis/secrets/cachedump.txt
 
-# Search for plaintext strings in process memory
+# Search for plaintext strings in process memory; keep the matches in the restricted directory
 vol -f /cases/case-2024-001/memory/memory.raw windows.strings --pid 4532 \
-   | grep -iE '(password|credential|token|api.key)'
+   | grep -iE '(password|credential|token|api.key)' > /cases/case-2024-001/analysis/secrets/strings_pid4532.txt
+```
+
+Handle the files in `analysis/secrets/` as follows: do not paste their contents into tickets or chat; in the report, reference them by file name and SHA-256 and mask any value you must quote (for example `NTLM <first 8 hex characters>...[masked]`).
+
+```bash
 
 # Extract command history from cmd.exe/powershell
 vol -f /cases/case-2024-001/memory/memory.raw windows.cmdline | tee /cases/case-2024-001/analysis/cmdline.txt
