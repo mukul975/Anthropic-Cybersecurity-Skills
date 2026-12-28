@@ -1,10 +1,12 @@
 ---
 name: implementing-api-abuse-detection-with-rate-limiting
-description: Implements API abuse detection using token bucket, sliding window, and
-  fixed window rate-limiting algorithms backed by Redis, including adaptive limits
-  that tighten during detected attacks and relax during normal traffic. Use when
-  defending APIs against DDoS, brute force login attempts, credential stuffing, or
-  scraping abuse and you need to design or tune rate-limiting logic.
+description: 'Detects API abuse by scoring request patterns and adaptively tightening
+  or relaxing Redis-backed limits while an attack is in progress. Use when tuning
+  abuse thresholds for credential stuffing, brute-force login or scraping and you
+  need per-client anomaly scoring rather than fixed quotas. Keywords: abuse scoring,
+  adaptive limits, anomaly threshold, Redis counters, credential stuffing. Do not
+  use for configuring static per-user or per-endpoint quotas and HTTP 429 responses
+  - use implementing-api-rate-limiting-and-throttling.'
 domain: cybersecurity
 subdomain: api-security
 tags:

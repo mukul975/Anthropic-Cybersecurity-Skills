@@ -1,6 +1,6 @@
 {
   "_comment": "Pre-existing lint failures, grandfathered so CI can gate new work today. This file may only shrink. Never add a slug by hand -- fix the skill, then run: python tools/lint-descriptions.py --update-baseline",
-  "_total_grandfathered": 980,
+  "_total_grandfathered": 978,
   "desc-ends-punctuation": [
     "analyzing-active-directory-acl-abuse",
     "analyzing-malicious-url-with-urlscan",
@@ -574,10 +574,8 @@
     "implementing-alert-fatigue-reduction",
     "implementing-anti-phishing-training-program",
     "implementing-anti-ransomware-group-policy",
-    "implementing-api-abuse-detection-with-rate-limiting",
     "implementing-api-gateway-security-controls",
     "implementing-api-key-security-controls",
-    "implementing-api-rate-limiting-and-throttling",
     "implementing-api-schema-validation-security",
     "implementing-api-security-posture-management",
     "implementing-api-security-testing-with-42crunch",

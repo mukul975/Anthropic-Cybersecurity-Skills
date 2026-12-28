@@ -1,11 +1,13 @@
 ---
 name: implementing-api-rate-limiting-and-throttling
-description: 'Implements API rate limiting and throttling with token bucket, sliding
-  window, and fixed window algorithms, configuring per-user, per-IP, and per-endpoint
-  limits via Redis-backed counters, API gateway plugins, or middleware, and returning
-  proper HTTP 429 responses with Retry-After headers. Use when setting up request
-  quota management or preventing brute force, credential stuffing, and resource exhaustion
-  attacks against APIs.'
+description: 'Configures API quotas and throttling - per-user, per-IP and per-endpoint
+  limits using token-bucket, sliding-window or fixed-window counters in Redis, API
+  gateway plugins or middleware - and returns standards-compliant HTTP 429 responses
+  with Retry-After and rate-limit headers. Use when setting request quotas, wiring
+  throttling into a gateway, or protecting backend capacity from exhaustion. Keywords:
+  quota, throttling, HTTP 429, Retry-After, X-RateLimit, gateway plugin, middleware.
+  Do not use for adaptive abuse scoring and attack-time limit tuning - use
+  implementing-api-abuse-detection-with-rate-limiting.'
 domain: cybersecurity
 subdomain: api-security
 tags:
