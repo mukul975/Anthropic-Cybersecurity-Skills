@@ -14,3 +14,5 @@ Thumbs.db
 launch/
 extract_attack.py
 AUDIT_REPORT.md
+# docucode local state (index/cache; regenerate with `docucode init`)
+.docucode/

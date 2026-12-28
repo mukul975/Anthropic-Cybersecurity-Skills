@@ -187,8 +187,14 @@ class ForensicLogAnalyzer:
 
         timeline_path = self.output_dir / f"{self.case_id}_timeline.csv"
         if timeline:
+            # Events from different sources carry different keys (e.g. syslog
+            # adds host/service/message); derive fieldnames from the union of
+            # all keys, keeping timestamp as the leading column.
+            keys = {key for event in timeline for key in event}
+            fieldnames = ["timestamp"] + sorted(keys - {"timestamp"})
             with open(timeline_path, "w", newline="") as f:
-                writer = csv.DictWriter(f, fieldnames=list(timeline[0].keys()))
+                writer = csv.DictWriter(f, fieldnames=fieldnames,
+                                        extrasaction="ignore")
                 writer.writeheader()
                 for event in timeline[:10000]:
                     writer.writerow({k: str(v)[:200] for k, v in event.items()})

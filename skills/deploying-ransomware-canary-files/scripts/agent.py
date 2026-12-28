@@ -278,7 +278,14 @@ def send_syslog_alert(alert_data, syslog_server="127.0.0.1", syslog_port=514):
         return False
 
 
-class CanaryFileHandler(FileSystemEventHandler):
+# Fall back to object when watchdog is absent so the module can still be
+# imported and print its friendly "pip install watchdog" message; the handler
+# is only instantiated inside start_monitoring(), which exits early without
+# watchdog.
+_EventHandlerBase = FileSystemEventHandler if HAS_WATCHDOG else object
+
+
+class CanaryFileHandler(_EventHandlerBase):
     """Watchdog event handler for canary file monitoring."""
 
     def __init__(self, canary_files, config):
