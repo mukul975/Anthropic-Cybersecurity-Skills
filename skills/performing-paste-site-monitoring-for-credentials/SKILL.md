@@ -103,6 +103,9 @@ Effective monitoring uses regex patterns for email:password combinations, API ke
 import requests
 import re
 import json
+import os
+import hmac
+import hashlib
 import time
 from datetime import datetime
 
@@ -114,6 +117,9 @@ class PastebinMonitor:
         self.keywords = [k.lower() for k in keywords]
         self.output_dir = output_dir
         self.seen_keys = set()
+        # Per-run HMAC key, never written to disk: digests cannot be checked
+        # offline against guessed low-entropy credentials.
+        self._digest_key = os.urandom(32)
         self.credential_patterns = {
             "email_password": re.compile(
                 r'[\w.+-]+@[\w-]+\.[\w.]+[\s:;|,]+[\S]{6,}', re.IGNORECASE),
@@ -188,7 +194,11 @@ class PastebinMonitor:
             if matches:
                 findings["credential_matches"][pattern_name] = {
                     "count": len(matches),
-                    "samples": matches[:3],
+                    # Never persist raw secrets: keep a short preview and a digest
+                    "samples": [m[:4] + "…" for m in matches[:3]],
+                    "sample_hmac": [hmac.new(self._digest_key, m.encode(),
+                                             hashlib.sha256).hexdigest()[:16]
+                                    for m in matches[:3]],
                 }
 
         # Calculate severity
@@ -249,11 +259,17 @@ class PastebinMonitor:
         return alerts
 
     def _save_alerts(self, alerts):
-        """Save alerts to JSON file."""
+        """Save alerts to JSON file.
+
+        Alert files contain sensitive metadata (paste URLs, redacted credential
+        previews, keyed digests). They are readable only by the owner (0o600),
+        including files that already existed before being overwritten.
+        """
         filename = f"{self.output_dir}/alerts_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        import os
         os.makedirs(self.output_dir, exist_ok=True)
-        with open(filename, "w") as f:
+        fd = os.open(filename, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(fd, 0o600)  # os.open's mode is ignored for pre-existing files
+        with os.fdopen(fd, "w") as f:
             json.dump(alerts, f, indent=2)
         print(f"[+] Saved {len(alerts)} alerts to {filename}")
 
