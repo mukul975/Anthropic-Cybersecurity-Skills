@@ -124,8 +124,10 @@ Triage Process:
 
 ```python
 # Post-Patch-Tuesday scan workflow
-def run_patch_tuesday_scan(scanner_api, target_groups):
-    """Trigger vulnerability scans after Patch Tuesday updates."""
+def run_patch_tuesday_scan(scanner_api, target_groups, patch_tuesday_date):
+    """Trigger vulnerability scans after Patch Tuesday updates and report
+    the missing patches from every target group, not just the last one."""
+    scan_ids = []
     for group in target_groups:
         print(f"[*] Scanning {group['name']}...")
         scan_id = scanner_api.launch_scan(
@@ -134,10 +136,13 @@ def run_patch_tuesday_scan(scanner_api, target_groups):
             credentials=group["creds"]
         )
         print(f"    Scan launched: {scan_id}")
+        scan_ids.append(scan_id)
 
-    # Wait for scan completion, then generate report
-    results = scanner_api.get_scan_results(scan_id)
-    missing_patches = [r for r in results if r["status"] == "missing"]
+    # Wait for every scan to complete, then generate the report
+    missing_patches = []
+    for scan_id in scan_ids:
+        results = scanner_api.get_scan_results(scan_id)
+        missing_patches.extend(r for r in results if r["status"] == "missing")
 
     # Categorize by Patch Tuesday release
     current_month = [p for p in missing_patches
