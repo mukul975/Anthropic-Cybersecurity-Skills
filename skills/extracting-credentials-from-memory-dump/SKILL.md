@@ -183,22 +183,28 @@ if result.stdout:
             print(f"  Logon Server: {logon_server}")
             print(f"  Logon Time: {logon_time}")
 
+            def mask_secret(val: str) -> str:
+                if len(val) <= 4:
+                    return f"*** (len={len(val)})"
+                return f"{val[:2]}...{val[-2:]} (len={len(val)})"
+
+            # Mask secrets by default in stdout; never paste raw hashes/passwords into tickets or reports
             # NTLM hashes
             msv = session.get('msv_creds', [])
             for cred in msv:
                 nt = cred.get('NThash', '')
                 lm = cred.get('LMHash', '')
                 if nt:
-                    print(f"  NTLM Hash: {nt}")
+                    print(f"  NTLM Hash: {mask_secret(nt)}")
                 if lm:
-                    print(f"  LM Hash: {lm}")
+                    print(f"  LM Hash: {mask_secret(lm)}")
 
             # Kerberos tickets
             kerb = session.get('kerberos_creds', [])
             for cred in kerb:
                 password = cred.get('password', '')
                 if password:
-                    print(f"  Kerberos Password: {password}")
+                    print(f"  Kerberos Password: {mask_secret(password)}")
                 tickets = cred.get('tickets', [])
                 for ticket in tickets:
                     print(f"  Kerberos Ticket: {ticket.get('server', '')} (type: {ticket.get('enc_type', '')})")
@@ -208,14 +214,14 @@ if result.stdout:
             for cred in wdigest:
                 pwd = cred.get('password', '')
                 if pwd:
-                    print(f"  WDigest Password: {pwd}")
+                    print(f"  WDigest Password: {mask_secret(pwd)}")
 
             # DPAPI master keys
             dpapi = session.get('dpapi_creds', [])
             for cred in dpapi:
                 mk = cred.get('masterkey', '')
                 if mk:
-                    print(f"  DPAPI Master Key: {mk[:40]}...")
+                    print(f"  DPAPI Master Key: {mask_secret(mk)}")
 
             print()
 PYEOF
@@ -244,10 +250,12 @@ if os.path.exists(kirbi_dir):
             print(f"  Kerberos ticket: {f} ({size} bytes)")
 PYEOF
 
+# Restrict permissions (0600) on all credential evidence files; never commit or attach raw outputs to tickets
+umask 077
 # Search process memory for authentication tokens and API keys
 vol -f /cases/case-2024-001/memory/memory.raw windows.strings --pid 684 | \
    grep -iE '(bearer |authorization:|api[_-]key|token=|password=|secret=)' \
-   > /cases/case-2024-001/analysis/auth_strings.txt
+   > /cases/case-2024-001/analysis/auth_strings.txt && chmod 600 /cases/case-2024-001/analysis/auth_strings.txt
 
 # Search for cloud credentials in memory
 vol -f /cases/case-2024-001/memory/memory.raw windows.strings | \

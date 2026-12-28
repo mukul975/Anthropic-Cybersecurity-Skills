@@ -148,8 +148,10 @@ if (ObjC.available) {
                 this.algorithm = args[1].toInt32();  // 0=AES128, 1=DES, 2=3DES
                 this.keyLength = args[4].toInt32();
                 this.key = Memory.readByteArray(args[3], this.keyLength);
+                var keyHex = hexify(this.key);
+                var maskedKey = keyHex.length > 8 ? keyHex.slice(0, 4) + "..." + keyHex.slice(-4) + " (len=" + this.keyLength + "B)" : "***";
                 console.log("[CCCrypt] Op:" + (this.operation === 0 ? "Encrypt" : "Decrypt"));
-                console.log("[CCCrypt] Key: " + hexify(this.key));
+                console.log("[CCCrypt] Key (masked): " + maskedKey);
             },
             onLeave: function(retval) {
                 console.log("[CCCrypt] Status: " + retval);
@@ -214,8 +216,9 @@ if (ObjC.available) {
         },
         onLeave: function(retval) {
             if (retval.isNull()) return;
-            var value = new ObjC.Object(retval);
-            console.log("[NSUserDefaults] " + this.key + " = " + value.toString());
+            var valStr = new ObjC.Object(retval).toString();
+            var maskedVal = valStr.length > 4 ? valStr.slice(0, 2) + "..." + valStr.slice(-2) + " (len=" + valStr.length + ")" : "***";
+            console.log("[NSUserDefaults] " + this.key + " = " + maskedVal);
         }
     });
 
@@ -224,10 +227,10 @@ if (ObjC.available) {
     Interceptor.attach(SecItemCopyMatching, {
         onEnter: function(args) {
             var query = new ObjC.Object(args[0]);
-            console.log("[Keychain] Query: " + query.toString());
+            console.log("[Keychain] Query keys: " + query.allKeys().toString());
         },
         onLeave: function(retval) {
-            console.log("[Keychain] Result: " + retval);
+            console.log("[Keychain] OSStatus: " + retval);
         }
     });
 }

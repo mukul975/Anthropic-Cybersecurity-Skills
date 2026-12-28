@@ -161,16 +161,16 @@ Settings:
 ### Step 5: Manage Recovery Keys
 
 ```powershell
-# View recovery key on local system
+# View recovery protector metadata (mask recovery password in stdout; never paste full keys into tickets or logs)
 (Get-BitLockerVolume -MountPoint "C:").KeyProtector |
   Where-Object {$_.KeyProtectorType -eq "RecoveryPassword"} |
-  Select-Object KeyProtectorId, RecoveryPassword
+  Select-Object KeyProtectorId, @{Name="RecoveryPasswordMasked";Expression={"******-...-" + $_.RecoveryPassword.Substring($_.RecoveryPassword.Length - 6)}}
 
-# Retrieve recovery key from Active Directory (requires RSAT)
+# Retrieve recovery key metadata from Active Directory (requires RSAT; mask value before displaying)
 Get-ADObject -Filter {objectClass -eq "msFVE-RecoveryInformation"} `
   -SearchBase "CN=COMPUTER01,OU=Workstations,DC=corp,DC=example,DC=com" `
   -Properties msFVE-RecoveryPassword |
-  Select-Object -ExpandProperty msFVE-RecoveryPassword
+  Select-Object DistinguishedName, @{Name="RecoveryPasswordMasked";Expression={"******-...-" + $_.'msFVE-RecoveryPassword'.Substring($_.'msFVE-RecoveryPassword'.Length - 6)}}
 
 # Retrieve recovery key from Azure AD
 # Azure Portal → Azure AD → Devices → [device] → BitLocker keys

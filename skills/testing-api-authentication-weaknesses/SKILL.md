@@ -109,7 +109,9 @@ if login_resp.status_code == 200:
             print(f"Refresh token found in field: {key}")
     # Check for session cookies
     for cookie in login_resp.cookies:
-        print(f"Cookie set: {cookie.name} = {cookie.value[:20]}...")
+        val = cookie.value
+        masked = f"{val[:2]}...{val[-2:]} (len={len(val)})" if len(val) > 4 else "***"
+        print(f"Cookie set: {cookie.name} = {masked}")
         if "session" in cookie.name.lower():
             auth_indicators["session_cookie"] = True
 
@@ -282,7 +284,8 @@ def brute_force_jwt_secret(token):
             hmac.new(secret.encode(), signing_input, hash_func).digest()
         ).decode().rstrip('=')
         if expected_sig == signature:
-            print(f"[CRITICAL] JWT secret found: '{secret}'")
+            masked = f"{secret[:2]}...{secret[-2:]} (len={len(secret)})" if len(secret) > 4 else "***"
+            print(f"[CRITICAL] Weak JWT secret matched wordlist entry: {masked} (do not paste raw secret into tickets)")
             return secret
 
     print("No common secrets matched - consider using hashcat/john for extended brute force")

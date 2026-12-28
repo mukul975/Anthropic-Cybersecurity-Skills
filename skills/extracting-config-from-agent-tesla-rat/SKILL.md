@@ -185,8 +185,31 @@ if __name__ == "__main__":
     config = extract_strings_from_dotnet(sys.argv[1])
     methods = analyze_exfiltration_config(config)
 
-    report = {"raw_config": config, "exfiltration_methods": methods}
-    print(json.dumps(report, indent=2))
+    def mask_secret(value: str) -> str:
+        if len(value) <= 4:
+            return f"*** (len={len(value)})"
+        return f"{value[:2]}...{value[-2:]} (len={len(value)})"
+
+    # Persist full config only to a 0600 evidence file; never commit or attach to tickets
+    import hashlib, os
+    evidence_path = "agent_tesla_config.evidence.json"
+    full_bytes = json.dumps({"raw_config": config, "exfiltration_methods": methods}, indent=2).encode()
+    fd = os.open(evidence_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(full_bytes)
+    evidence_sha256 = hashlib.sha256(full_bytes).hexdigest()
+
+    masked_config = {
+        k: [mask_secret(v) for v in vals] if isinstance(vals, list) else mask_secret(str(vals))
+        for k, vals in config.items()
+    }
+    summary = {
+        "masked_config": masked_config,
+        "exfiltration_methods": methods,
+        "evidence_file": evidence_path,
+        "evidence_sha256": evidence_sha256,
+    }
+    print(json.dumps(summary, indent=2))
 ```
 
 ## Validation Criteria
