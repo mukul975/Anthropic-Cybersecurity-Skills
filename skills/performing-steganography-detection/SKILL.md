@@ -84,7 +84,7 @@ jpeg_end = data.rfind(b'\xff\xd9')
 if jpeg_end > 0:
     trailing_bytes = filesize - jpeg_end - 2
     if trailing_bytes > 0:
-        print(f"WARNING: {trailing_bytes} bytes of data after JPEG end marker!")
+        print(f"DETECTED: {trailing_bytes} bytes of data after JPEG end marker!")
         print(f"  File size: {filesize} bytes")
         print(f"  JPEG data: {jpeg_end + 2} bytes")
         print(f"  Hidden data: {trailing_bytes} bytes")
@@ -139,10 +139,9 @@ steghide extract -sf /cases/case-2024-001/media/suspect_image.jpg -p "" \
 
 # Try with common passwords
 for pwd in password secret hidden stego test 123456 admin; do
-    result=$(steghide extract -sf /cases/case-2024-001/media/suspect_image.jpg \
-       -p "$pwd" -xf "/cases/case-2024-001/analysis/steghide_$pwd.bin" 2>&1)
-    if echo "$result" | grep -q "extracted"; then
-        echo "SUCCESS with password: $pwd"
+    if result=$(steghide extract -sf /cases/case-2024-001/media/suspect_image.jpg \
+       -p "$pwd" -xf "/cases/case-2024-001/analysis/steghide_$pwd.bin" 2>&1); then
+        echo "DETECTED: steghide extracted data with password: $pwd"
     fi
 done
 ```
@@ -252,32 +251,102 @@ steghide info /cases/case-2024-001/media/suspect_audio.wav
 ### Step 5: Generate Steganalysis Report
 
 ```bash
-# Compile findings
+# Compile findings from structured JSON outputs and explicit positive result lines
 python3 << 'PYEOF'
-import os, json
+import json
+import os
+import re
+
+FINDING_LINE_RE = re.compile(r"^DETECTED:\s*(.+)$")
+WARNING_LINE_RE = re.compile(r"^(?:WARNING|Warning)\s*:\s*(.+)$")
+
+analysis_dir = os.environ.get("ANALYSIS_DIR", "/cases/case-2024-001/analysis/")
+report_path = os.path.join(analysis_dir, "steg_report.json")
 
 report = {
     "case": "2024-001",
     "files_analyzed": [],
-    "findings": []
+    "findings": [],
+    "diagnostics": [],
 }
 
-analysis_dir = '/cases/case-2024-001/analysis/'
-for f in os.listdir(analysis_dir):
-    if f.endswith('.txt'):
-        with open(os.path.join(analysis_dir, f)) as fh:
-            content = fh.read()
-            if 'DETECTED' in content or 'SUCCESS' in content or 'WARNING' in content:
-                report["findings"].append({
-                    "source": f,
-                    "content": content[:500]
+for fname in sorted(os.listdir(analysis_dir)):
+    fpath = os.path.join(analysis_dir, fname)
+    if not os.path.isfile(fpath) or fname == "steg_report.json":
+        continue
+
+    if fname.endswith(".json"):
+        report["files_analyzed"].append(fname)
+        try:
+            with open(fpath, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, json.JSONDecodeError) as exc:
+            report["diagnostics"].append({"source": fname, "warning": f"Invalid JSON: {exc}"})
+            continue
+
+        records = data if isinstance(data, list) else [data] if isinstance(data, dict) else []
+        for item in records:
+            if not isinstance(item, dict):
+                continue
+            item_findings = item.get("findings")
+            is_detected = (
+                (isinstance(item_findings, list) and bool(item_findings))
+                or item.get("detected") is True
+                or item.get("extracted") is True
+                or str(item.get("status", "")).lower() == "detected"
+            )
+            if isinstance(item_findings, list) and item_findings:
+                for entry in item_findings:
+                    report["findings"].append({"source": fname, "finding": entry})
+            elif is_detected:
+                report["findings"].append({"source": fname, "finding": item})
+
+            warnings = item.get("warnings")
+            if isinstance(warnings, list):
+                for w in warnings:
+                    report["diagnostics"].append({"source": fname, "warning": str(w)})
+            if item.get("warning") or item.get("Warning"):
+                report["diagnostics"].append({
+                    "source": fname,
+                    "warning": str(item.get("warning") or item.get("Warning")),
+                })
+            exit_code = item.get("exit_code")
+            if isinstance(exit_code, int) and exit_code != 0 and not is_detected:
+                report["diagnostics"].append({
+                    "source": fname,
+                    "warning": f"Tool exited with status {exit_code}: {item.get('error', 'non-zero exit')}",
                 })
 
-with open('/cases/case-2024-001/analysis/steg_report.json', 'w') as f:
+    elif fname.endswith(".txt"):
+        report["files_analyzed"].append(fname)
+        with open(fpath, encoding="utf-8", errors="replace") as fh:
+            for line_no, raw_line in enumerate(fh, 1):
+                line = raw_line.strip()
+                if not line:
+                    continue
+                finding_match = FINDING_LINE_RE.match(line)
+                if finding_match:
+                    report["findings"].append({
+                        "source": fname,
+                        "line": line_no,
+                        "detail": finding_match.group(1),
+                    })
+                    continue
+                warning_match = WARNING_LINE_RE.match(line)
+                if warning_match:
+                    report["diagnostics"].append({
+                        "source": fname,
+                        "line": line_no,
+                        "warning": warning_match.group(1),
+                    })
+
+with open(report_path, "w", encoding="utf-8") as f:
     json.dump(report, f, indent=2)
 
 print("Steganalysis report generated")
+print(f"Files analyzed: {len(report['files_analyzed'])}")
 print(f"Total findings: {len(report['findings'])}")
+print(f"Total diagnostics: {len(report['diagnostics'])}")
 PYEOF
 ```
 
