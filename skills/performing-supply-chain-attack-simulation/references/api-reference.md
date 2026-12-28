@@ -73,8 +73,8 @@ requests==2.31.0 \
 ## pypi-scan Typosquatting Detection
 
 ```bash
-# Install
-pip install pypi-scan
+# Install from GitHub (pypi-scan is not on PyPI; do not install via pip)
+git clone https://github.com/IQTLabs/pypi-scan.git && pip install -r pypi-scan/requirements.txt
 
 # Scan for typosquatting of a package
 pypi-scan --package requests

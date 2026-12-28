@@ -65,7 +65,8 @@ find /var/containers/Bundle/Application/ -name "TargetApp" -type f
 
 # Pull decrypted binary (apps from App Store are encrypted with FairPlay)
 # Use frida-ios-dump or Clutch for decryption
-pip install frida-ios-dump
+# frida-ios-dump is not on PyPI (do not install `frida-ios-dump` via pip); install from GitHub:
+git clone https://github.com/AloneMonkey/frida-ios-dump.git && pip install -r frida-ios-dump/requirements.txt
 dump.py com.target.app
 
 # Extract Objective-C class headers
