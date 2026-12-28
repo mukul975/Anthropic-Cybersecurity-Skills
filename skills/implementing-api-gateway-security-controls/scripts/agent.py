@@ -63,14 +63,14 @@ def audit_aws_api_gateway(region="us-east-1"):
 
 
 def audit_kong_gateway(admin_url=None):
-    admin_url = admin_url or os.environ.get("KONG_ADMIN_URL", "http://localhost:8001")
     """Audit Kong API Gateway plugin configurations."""
+    admin_url = admin_url or os.environ.get("KONG_ADMIN_URL", "http://localhost:8001")
     findings = []
-    services = requests.get(f"{admin_url}/services").json().get("data", [], timeout=30)
+    services = requests.get(f"{admin_url}/services", timeout=30).json().get("data", [])
     for svc in services:
         svc_id = svc["id"]
         svc_name = svc.get("name", svc_id)
-        plugins = requests.get(f"{admin_url}/services/{svc_id}/plugins").json().get("data", [], timeout=30)
+        plugins = requests.get(f"{admin_url}/services/{svc_id}/plugins", timeout=30).json().get("data", [])
         plugin_names = {p["name"] for p in plugins}
         if "key-auth" not in plugin_names and "jwt" not in plugin_names and "oauth2" not in plugin_names:
             findings.append({
