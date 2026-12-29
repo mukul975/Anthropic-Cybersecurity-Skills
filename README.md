@@ -354,6 +354,7 @@ All platforms that support the [agentskills.io](https://agentskills.io) standard
 | **SkillsLLM** | Skills directory & marketplace | [skillsllm.com/skill/anthropic-cybersecurity-skills](https://skillsllm.com/skill/anthropic-cybersecurity-skills) |
 | **Openflows** | Signal analysis & tracking | [openflows.org](https://openflows.org/currency/currents/anthropic-cybersecurity-skills/) |
 | **NeverSight skills_feed** | Automated skills index | [NeverSight/skills_feed](https://github.com/NeverSight/skills_feed) |
+| **Agent-Skills.md** | Agent Skills directory (SKILL.md and install command per skill) | [agent-skills.md/repos/mukul975/Anthropic-Cybersecurity-Skills](https://agent-skills.md/repos/mukul975/Anthropic-Cybersecurity-Skills) |
 
 ## Star history
 
