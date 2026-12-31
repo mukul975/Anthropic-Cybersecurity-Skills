@@ -161,11 +161,14 @@ Combine CVSS with additional prioritization factors:
 
 ### Step 5: Define Remediation SLAs
 
+Evaluate rows from top to bottom and apply the first matching rule (vulnerabilities listed in CISA KEV are elevated to P1 regardless of score):
+
 | Priority Level | CVSS Range | EPSS | Asset Tier | SLA |
 |---------------|------------|------|------------|-----|
 | P1 - Emergency | 9.0-10.0 | >0.5 | Tier 1 | 24-48 hours |
+| P2 - Critical | 9.0-10.0 | Any (fallback) | Any | 7 days |
 | P2 - Critical | 7.0-8.9 | >0.3 | Tier 1-2 | 7 days |
-| P3 - High | 7.0-8.9 | <0.3 | Tier 2-3 | 14 days |
+| P3 - High | 7.0-8.9 | Any (fallback) | Any | 14 days |
 | P4 - Medium | 4.0-6.9 | Any | Any | 30 days |
 | P5 - Low | 0.1-3.9 | Any | Any | 90 days |
 
