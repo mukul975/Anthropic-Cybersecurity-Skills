@@ -225,8 +225,8 @@ with open("coverage_layer.json", "w") as f:
 Create test data and validate the rule catches the expected events:
 
 ```bash
-# Use sigma test framework
-sigma test rule.yml --target splunk --pipeline splunk_windows
+# Match the rule against sample events; --category must match the logsource
+sigma match rule.yml --events sample.jsonl --product windows --category process_access
 
 # Or manually test in Splunk with sample data
 # Upload Sysmon process_access log with known Mimikatz signature
